@@ -50,5 +50,10 @@ node --require ./scripts/works-detail-fixture.cjs node_modules/next/dist/bin/nex
 node scripts/verify-work-detail.mjs <playwright/index.mjs の絶対パス> <chrome.exe の絶対パス>
 ```
 
+canonical の期待値は `lib/site-url.ts` と同じ規則（`NEXT_PUBLIC_SITE_URL` 優先、
+未設定時は既定の公開ドメイン `https://norinori1-web-site.vercel.app`）で
+`scripts/verify-work-detail.mjs` が導出します。ビルド時に `NEXT_PUBLIC_SITE_URL` を
+設定した場合は、検証スクリプトの実行時にも同じ値を渡してください。
+
 終了後はサーバーを停止し、通常ビルドで検証データの生成物を置き換えます。
 タブ実装は [WAI-ARIA Tabs Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) を参照しました。

@@ -5,7 +5,7 @@ import { isFullPage, iteratePaginatedAPI } from "@notionhq/client";
 import { getNotionClient, resolveDataSourceId } from "./client";
 import { getPageBlocks, type NotionBlock } from "./blocks";
 import type { Work } from "@/types/notion";
-import { normalizeCategory } from "../works-gallery";
+import { isFeaturedWork, normalizeCategory } from "../works-gallery";
 import { parseNotionAdditionalLinks } from "../work-links";
 
 function getDatabaseId(): string {
@@ -94,7 +94,13 @@ function pageToWork(page: PageObjectResponse): Work {
   };
 }
 
-/** Return only works with Status "Featured" from the Games DB, ordered by title. */
+/**
+ * Return Featured works from the Games DB, ordered by title.
+ * Featured means Status "Featured" OR the Featured checkbox — the same
+ * definition as isFeaturedWork in lib/works-gallery.ts (see
+ * docs/featured-works.md). The post-filter keeps the two definitions
+ * identical even if the API filter and the mapped fields ever drift.
+ */
 export async function listFeaturedWorks(): Promise<Work[]> {
   const notion = getNotionClient();
   const dbId = getDatabaseId();
@@ -103,8 +109,10 @@ export async function listFeaturedWorks(): Promise<Work[]> {
   const pages = iteratePaginatedAPI(notion.dataSources.query, {
     data_source_id: dataSourceId,
     filter: {
-      property: "Status",
-      select: { equals: "Featured" },
+      or: [
+        { property: "Status", select: { equals: "Featured" } },
+        { property: "Featured", checkbox: { equals: true } },
+      ],
     },
     sorts: [{ property: "Title", direction: "ascending" }],
   });
@@ -113,7 +121,7 @@ export async function listFeaturedWorks(): Promise<Work[]> {
   for await (const page of pages) {
     if (isFullPage(page)) works.push(pageToWork(page));
   }
-  return works.filter((work) => work.slug);
+  return works.filter((work) => work.slug && isFeaturedWork(work));
 }
 
 /** Return all published works from the Games DB, ordered by Featured then title. */
@@ -158,7 +166,27 @@ export async function getWorkBySlug(
     page_size: 1,
   });
 
-  const page = response.results[0] as PageObjectResponse | undefined;
+  let page = response.results[0] as PageObjectResponse | undefined;
+  if (!page) {
+    // Notion側slugに前後空白が混ざる実例がある。sitemapはtrim済みURLを
+    // 出すため、trim一致でも解決できるようcontainsで引いて照合する。
+    const trimmed = slug.trim();
+    if (trimmed) {
+      const fallback = await notion.dataSources.query({
+        data_source_id: dataSourceId,
+        filter: {
+          property: "Slug",
+          rich_text: { contains: trimmed },
+        },
+        page_size: 10,
+      });
+      page = (fallback.results as PageObjectResponse[]).find(
+        (candidate) =>
+          isFullPage(candidate) &&
+          pageToWork(candidate).slug.trim() === trimmed,
+      );
+    }
+  }
   if (!page) return null;
 
   const work = pageToWork(page);

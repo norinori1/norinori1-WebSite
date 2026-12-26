@@ -56,7 +56,7 @@ Notion でゲーム作品を管理するデータベースを作成します。
 | `Tags` | Multi-select（マルチセレクト） | タグ（例：`Unity`、`Puzzle`、`Action`） |
 | `Platforms` | Multi-select（マルチセレクト） | 対応プラットフォーム（例：`PC`、`Web`、`Discord`） |
 | `Thumbnail` | Files & media（ファイル） | サムネイル画像 |
-| `Featured` | Checkbox（チェックボックス） | 注目作品フラグ（一覧でソートに使用） |
+| `Featured` | Checkbox（チェックボックス） | 注目作品フラグ（ホーム Featured・一覧の強調／ソートに使用。`Status = Featured` との OR） |
 
 ### 詳細ページのリンクと本文
 
@@ -111,7 +111,7 @@ Category が未設定、または上記以外の値でも、作品は末尾の `
 
 一覧はチェックボックス `Featured` または `Status = Featured` を注目作品として強調します。
 デフォルトはカテゴリ内で注目作品優先・タイトル昇順です。タイトル順・ステータス順を選ぶとその順序を優先します。
-トップページの注目作品取得条件（`Status = Featured`）は従来どおりです。
+トップページの注目作品取得条件も同じ OR 定義（`Status = Featured` または `Featured` チェックボックス ON）です。
 タグはすべてに一致（AND）、プラットフォームはいずれかに一致（OR）、両者は AND で組み合わせます。
 
 ### ローカル検証

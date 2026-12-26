@@ -6,6 +6,11 @@ export function normalizeCategory(value: string | null | undefined): WorkCategor
   return WORK_CATEGORIES.find((category) => category === value) ?? "Other";
 }
 
+/**
+ * Canonical Featured definition, shared by the home page query
+ * (listFeaturedWorks) and the works gallery: the Featured checkbox OR
+ * Status "Featured". Keep both sides in sync — see docs/featured-works.md.
+ */
 export function isFeaturedWork(work: Work): boolean {
   return work.featured || work.status === "Featured";
 }

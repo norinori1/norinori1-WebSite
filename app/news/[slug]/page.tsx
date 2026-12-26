@@ -10,9 +10,12 @@ import SiteFooter from "@/components/SiteFooter";
 import ShareButtons from "@/components/ShareButtons";
 import Thumbnail from "@/components/Thumbnail";
 import { UIIcon } from "@/components/PlatformIcon";
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://norinori1.vercel.app";
+import {
+  buildPageMetadata,
+  detailUrl,
+  encodeSlugSegment,
+  siteUrl,
+} from "@/lib/site-url";
 
 export const revalidate = 3600;
 
@@ -23,45 +26,52 @@ type Props = {
 export async function generateStaticParams() {
   try {
     const slugs = await listNewsSlugs();
-    return slugs.map((slug) => ({ slug }));
+    // slugに空白が混ざっていても、trim済みの正規形で生成する。
+    return [...new Set(slugs.map((slug) => slug.trim()).filter(Boolean))].map(
+      (slug) => ({ slug }),
+    );
   } catch {
     return [];
   }
 }
 
+/**
+ * slugでお知らせを引く。Notion側slugに前後空白が混ざる場合、
+ * sitemap/canonicalのtrim済みURLからでも解決できるよう、
+ * 完全一致で見つからなければtrim一致で探し直す。
+ */
+async function resolveNews(slug: string) {
+  const exact = await getNewsBySlug(slug);
+  if (exact) return exact;
+  const trimmed = slug.trim();
+  const all = await listNews();
+  const match = all.find((item) => item.slug.trim() === trimmed);
+  if (!match || match.slug === slug) return null;
+  return getNewsBySlug(match.slug);
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const result = await getNewsBySlug(slug);
+    const result = await resolveNews(slug);
     if (!result) return {};
     const { news } = result;
-    const canonicalUrl = `/news/${slug}`;
+    const description =
+      news.excerpt?.trim() ||
+      `${news.title}に関するお知らせ。norinori1の新作ゲームの進捗、公開情報、アップデート情報を掲載しています。`;
     // Use the proxy URL for OG/Twitter images so they never hit an expired S3 URL.
     const coverProxyUrl = news.coverImageUrl
-      ? `${siteUrl}/api/notion-image?pageId=${news.id}&prop=CoverImage`
+      ? `${siteUrl}/api/notion-image?pageId=${encodeURIComponent(news.id)}&prop=CoverImage`
       : undefined;
-    const ogImages = coverProxyUrl
-      ? [{ url: coverProxyUrl, alt: news.title }]
-      : undefined;
-    return {
-      title: `${news.title} – norinori1`,
-      description: news.excerpt,
-      alternates: { canonical: canonicalUrl },
-      openGraph: {
-        title: news.title,
-        description: news.excerpt ?? undefined,
-        url: canonicalUrl,
-        type: "article",
-        images: ogImages,
-        ...(news.date && { publishedTime: news.date }),
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: news.title,
-        description: news.excerpt ?? undefined,
-        images: coverProxyUrl ? [coverProxyUrl] : undefined,
-      },
-    };
+    return buildPageMetadata({
+      title: `${news.title} – norinori1 News`,
+      description,
+      path: `/news/${encodeSlugSegment(news.slug)}`,
+      type: "article",
+      images: coverProxyUrl ? [{ url: coverProxyUrl, alt: news.title }] : undefined,
+      publishedTime: news.date || undefined,
+      tags: news.tags,
+    });
   } catch {
     return {};
   }
@@ -82,7 +92,7 @@ export default async function NewsDetailPage({ params }: Props) {
 
   let result: Awaited<ReturnType<typeof getNewsBySlug>> = null;
   try {
-    result = await getNewsBySlug(slug);
+    result = await resolveNews(slug);
   } catch {
     notFound();
   }
@@ -96,7 +106,7 @@ export default async function NewsDetailPage({ params }: Props) {
   let otherNews: Awaited<ReturnType<typeof listNews>> = [];
   try {
     const allNews = await listNews();
-    otherNews = allNews.filter((n) => n.slug !== slug).slice(0, 3);
+    otherNews = allNews.filter((n) => n.slug.trim() !== slug.trim()).slice(0, 3);
   } catch {
     // otherNews stays empty
   }
@@ -105,9 +115,9 @@ export default async function NewsDetailPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: news.title,
-    url: `${siteUrl}/news/${slug}`,
+    url: detailUrl("news", news.slug),
     ...(news.coverImageUrl && {
-      image: `${siteUrl}/api/notion-image?pageId=${news.id}&prop=CoverImage`,
+      image: `${siteUrl}/api/notion-image?pageId=${encodeURIComponent(news.id)}&prop=CoverImage`,
     }),
     ...(news.excerpt && { description: news.excerpt }),
     ...(news.date && { datePublished: news.date }),
@@ -192,7 +202,7 @@ export default async function NewsDetailPage({ params }: Props) {
 
               <div className="article-aside-block">
                 <p className="label article-aside-label">Share</p>
-                <ShareButtons title={news.title} url={`${siteUrl}/news/${slug}`} />
+                <ShareButtons title={news.title} url={detailUrl("news", news.slug)} />
               </div>
             </aside>
           </div>
@@ -225,7 +235,7 @@ export default async function NewsDetailPage({ params }: Props) {
                   )}
                   <div className="work-body">
                     <h3 className="card-title">
-                      <Link href={`/news/${n.slug}`} className="stretch-link">
+                      <Link href={`/news/${encodeSlugSegment(n.slug)}`} className="stretch-link">
                         {n.title}
                       </Link>
                     </h3>

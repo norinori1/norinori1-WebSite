@@ -6,14 +6,16 @@ import SiteFooter from "@/components/SiteFooter";
 import ScrollReveal from "@/components/ScrollReveal";
 import Thumbnail from "@/components/Thumbnail";
 import { UIIcon } from "@/components/PlatformIcon";
+import { buildPageMetadata } from "@/lib/site-url";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "News – norinori1",
+export const metadata: Metadata = buildPageMetadata({
+  title: "News – お知らせ・開発記録 | norinori1",
   description:
-    "norinori1からの最新情報。新作の進捗、公開情報、アップデート情報など。",
-};
+    "norinori1からのお知らせ。新作ゲームの進捗、公開情報、アップデート情報などの開発記録を掲載しています。RSSフィードでも購読できます。",
+  path: "/news",
+});
 
 function formatDate(dateStr: string): string {
   if (!dateStr) return "";

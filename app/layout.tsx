@@ -5,6 +5,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Analytics from "@/components/Analytics";
 import HeroBackground from "@/components/HeroBackground";
+import { absoluteUrl, siteUrl } from "@/lib/site-url";
 
 // Self-hosted by next/font: no render-blocking request to fonts.googleapis.com,
 // and no layout shift. Exposed as CSS variables consumed by app/globals.css.
@@ -29,8 +30,6 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://norinori1.vercel.app";
 const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
 export const metadata: Metadata = {
@@ -40,6 +39,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   alternates: {
     canonical: "/",
+    types: {
+      "application/rss+xml": [
+        { url: absoluteUrl("/feed.xml"), title: "norinori1 News RSS" },
+      ],
+    },
   },
   verification: {
     google: "7izBKgNjfv2fnCsxV4yAybuEfLM0VSu_W0WevtUl4_s",
@@ -97,13 +101,18 @@ export default function RootLayout({
               />
               <Script id="ga4-init" strategy="afterInteractive">
                 {`
-                  window.dataLayer = window.dataLayer || [];
-                  function gtag(){dataLayer.push(arguments);}
-                  window.gtag = gtag;
-                  gtag('js', new Date());
-                  gtag('config', ${JSON.stringify(gaMeasurementId).replace(/</g, "\\u003c")}, {
-                    send_page_view: false
-                  });
+                  // lib/analytics may have queued js/config already (its
+                  // effects can run before this script); initialize once.
+                  if (!window.__norinori1AnalyticsInitialized) {
+                    window.__norinori1AnalyticsInitialized = true;
+                    window.dataLayer = window.dataLayer || [];
+                    function gtag(){dataLayer.push(arguments);}
+                    window.gtag = window.gtag || gtag;
+                    window.gtag('js', new Date());
+                    window.gtag('config', ${JSON.stringify(gaMeasurementId).replace(/</g, "\\u003c")}, {
+                      send_page_view: false
+                    });
+                  }
                 `}
               </Script>
               <Analytics />

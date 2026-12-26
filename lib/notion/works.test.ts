@@ -29,7 +29,10 @@ async function runTests() {
           return { object: "page", id: String(number), url: `https://www.notion.so/test-${number}`, properties: {
             Title: { type: "title", title: [{ plain_text: `Work ${number}` }] },
             Slug: { type: "rich_text", rich_text: [{ plain_text: number === 204 ? "" : `work-${number}` }] },
-            Status: { type: "select", select: { name: "Released" } },
+            // Featured coverage: 0 = Status only, 1 = checkbox only,
+            // 2 = both, 204 = checkbox but no slug (must be excluded).
+            Status: { type: "select", select: { name: number === 0 || number === 2 ? "Featured" : "Released" } },
+            Featured: { type: "checkbox", checkbox: number === 1 || number === 2 || number === 204 },
             ...(number === 2 ? {
               "Additional Links": { type: "rich_text", rich_text: [{ plain_text: "https://a.example\n" }, { plain_text: "https://b.example" }] },
               Engines: { type: "multi_select", multi_select: [{ name: "Unity" }] },
@@ -67,9 +70,15 @@ async function runTests() {
     assert.deepEqual(calls.map((call) => call.start_cursor), [undefined, "page-2", "page-3"]);
     assert.ok(calls.every((call) => call.data_source_id === "test-source" && call.filter && call.sorts));
     calls.length = 0;
-    assert.equal((await listFeaturedWorks()).length, 204);
+    const featured = await listFeaturedWorks();
+    assert.deepEqual(featured.map((work) => work.slug), ["work-0", "work-1", "work-2"]);
     assert.equal(calls.length, 3);
-    assert.deepEqual(calls[0].filter, { property: "Status", select: { equals: "Featured" } });
+    assert.deepEqual(calls[0].filter, {
+      or: [
+        { property: "Status", select: { equals: "Featured" } },
+        { property: "Featured", checkbox: { equals: true } },
+      ],
+    });
     assert.equal((await listWorkSlugs()).length, 204);
     failSecondPage = true;
     await assert.rejects(listWorks(), /Second-page API failure/);

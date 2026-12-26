@@ -3,15 +3,16 @@ import { listWorks } from "@/lib/notion/works";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WorksClient from "@/components/WorksClient";
+import { buildPageMetadata } from "@/lib/site-url";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Works – 作品ギャラリー | norinori1",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Works – 作品ギャラリー（ゲーム・VRChat・開発ツール） | norinori1",
   description:
-    "norinori1 の作品ギャラリー。ゲーム、VRChat のワールドやギミック、アバター向けアセット、開発ツールから気になる作品を見つけてください。",
-  alternates: { canonical: "/works" },
-};
+    "norinori1の作品ギャラリー。Unity・Roblox・Scratchのゲーム、VRChatのワールドやギミック、アバター向けアセット、開発ツールを掲載しています。気になる作品を開いて遊んでみてください。",
+  path: "/works",
+});
 
 export default async function WorksPage() {
   let works: Awaited<ReturnType<typeof listWorks>> = [];

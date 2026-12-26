@@ -37,6 +37,8 @@ assert.deepEqual(titles(fixtures), ["Zulu", "Bravo", "Alpha", "Charlie"]);
 assert.equal(isFeaturedWork(fixtures[0]), true);
 assert.equal(isFeaturedWork(fixtures[1]), true);
 assert.equal(isFeaturedWork(fixtures[2]), false);
+assert.equal(isFeaturedWork(fixtures[3]), false);
+assert.equal(isFeaturedWork(work("Both", { featured: true, status: "Featured" })), true);
 const allCategories = [...WORK_CATEGORIES, "Other" as const];
 const groups = groupWorks(allCategories.map((category) => work(category, { category })).reverse());
 assert.deepEqual(groups.map((group) => group.category), allCategories);

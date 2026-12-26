@@ -1,6 +1,15 @@
+"use client";
+
+// Client component only so card clicks can be measured (work_card_click).
+// It is already rendered inside the client-side WorksClient on /works; on
+// work detail pages this card subtree is the client boundary. The added
+// payload is this component plus the tiny trackEvent helper — Thumbnail
+// (next/image) and PlatformIcon are shared chunks already used by other
+// client components. See docs/featured-works.md.
 import Link from "next/link";
 import type { Work } from "@/types/notion";
 import { isFeaturedWork } from "@/lib/works-gallery";
+import { trackEvent } from "@/lib/analytics";
 import Thumbnail from "./Thumbnail";
 import { UIIcon } from "./PlatformIcon";
 import styles from "./WorksClient.module.css";
@@ -8,7 +17,14 @@ import styles from "./WorksClient.module.css";
 export default function WorkCard({ work }: { work: Work }) {
   return (
     <article className={styles.card}>
-      <Link href={`/works/${work.slug}`} className={`${styles.cardLink}${isFeaturedWork(work) ? ` ${styles.featured}` : ""}`}>
+      <Link href={`/works/${work.slug}`} className={`${styles.cardLink}${isFeaturedWork(work) ? ` ${styles.featured}` : ""}`}
+        onClick={() => trackEvent("work_card_click", {
+          work_slug: work.slug,
+          work_title: work.title,
+          work_status: work.status,
+          is_featured: isFeaturedWork(work),
+          event_category: "engagement",
+        })}>
         <div className={styles.artwork}>
           {work.thumbnailUrl ? (
             <Thumbnail src={`/api/notion-image?pageId=${work.id}&prop=Thumbnail`} alt={`${work.title} のサムネイル`}
