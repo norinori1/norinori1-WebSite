@@ -5,6 +5,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Analytics from "@/components/Analytics";
 import HeroBackground from "@/components/HeroBackground";
+import { absoluteUrl, siteUrl } from "@/lib/site-url";
 
 // Self-hosted by next/font: no render-blocking request to fonts.googleapis.com,
 // and no layout shift. Exposed as CSS variables consumed by app/globals.css.
@@ -29,8 +30,6 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://norinori1.vercel.app";
 const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
 export const metadata: Metadata = {
@@ -40,6 +39,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   alternates: {
     canonical: "/",
+    types: {
+      "application/rss+xml": [
+        { url: absoluteUrl("/feed.xml"), title: "norinori1 News RSS" },
+      ],
+    },
   },
   verification: {
     google: "7izBKgNjfv2fnCsxV4yAybuEfLM0VSu_W0WevtUl4_s",

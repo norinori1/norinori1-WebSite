@@ -166,7 +166,27 @@ export async function getWorkBySlug(
     page_size: 1,
   });
 
-  const page = response.results[0] as PageObjectResponse | undefined;
+  let page = response.results[0] as PageObjectResponse | undefined;
+  if (!page) {
+    // Notion側slugに前後空白が混ざる実例がある。sitemapはtrim済みURLを
+    // 出すため、trim一致でも解決できるようcontainsで引いて照合する。
+    const trimmed = slug.trim();
+    if (trimmed) {
+      const fallback = await notion.dataSources.query({
+        data_source_id: dataSourceId,
+        filter: {
+          property: "Slug",
+          rich_text: { contains: trimmed },
+        },
+        page_size: 10,
+      });
+      page = (fallback.results as PageObjectResponse[]).find(
+        (candidate) =>
+          isFullPage(candidate) &&
+          pageToWork(candidate).slug.trim() === trimmed,
+      );
+    }
+  }
   if (!page) return null;
 
   const work = pageToWork(page);

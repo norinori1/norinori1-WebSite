@@ -18,9 +18,7 @@ import SiteFooter from "@/components/SiteFooter";
 import ShareButtons from "@/components/ShareButtons";
 import Thumbnail from "@/components/Thumbnail";
 import { UIIcon } from "@/components/PlatformIcon";
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://norinori1.vercel.app";
+import { absoluteUrl, detailUrl, siteUrl } from "@/lib/site-url";
 
 export const revalidate = 3600;
 
@@ -42,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const result = await getWorkBySlug(slug);
     if (!result) return {};
     const { work } = result;
-    const canonicalUrl = `/works/${slug}`;
+    const canonicalUrl = detailUrl("works", work.slug || slug);
     // Use the proxy URL for OG/Twitter images so they never hit an expired S3 URL.
     const thumbnailProxyUrl = work.thumbnailUrl
       ? `${siteUrl}/api/notion-image?pageId=${work.id}&prop=Thumbnail`
@@ -53,7 +51,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: `${work.title} – norinori1`,
       description: work.description,
-      alternates: { canonical: canonicalUrl },
+      alternates: {
+        canonical: canonicalUrl,
+        types: {
+          "application/rss+xml": [
+            { url: absoluteUrl("/feed.xml"), title: "norinori1 News RSS" },
+          ],
+        },
+      },
       openGraph: {
         title: work.title,
         description: work.description ?? undefined,
@@ -93,7 +98,7 @@ export default async function WorkDetailPage({ params }: Props) {
   } catch { /* Related works are optional. */ }
   const structuredData = {
     "@context": "https://schema.org", "@type": "SoftwareApplication", name: work.title,
-    url: `${siteUrl}/works/${slug}`,
+    url: detailUrl("works", work.slug || slug),
     ...(work.thumbnailUrl && { image: `${siteUrl}/api/notion-image?pageId=${work.id}&prop=Thumbnail` }),
     ...(work.description && { description: work.description }),
     author: { "@type": "Person", name: "norinori1", url: siteUrl },
@@ -140,7 +145,7 @@ export default async function WorkDetailPage({ params }: Props) {
               })}
             </div>}
             <div className={styles.share}><span className="label">Share</span>
-              <ShareButtons title={work.title} url={`${siteUrl}/works/${slug}`} />
+              <ShareButtons title={work.title} url={detailUrl("works", work.slug || slug)} />
             </div>
           </div>
         </div>
