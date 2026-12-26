@@ -10,6 +10,7 @@ import { groupWorks } from "@/lib/works-gallery";
 import WorkTabs from "@/components/WorkTabs";
 import WorkIntro from "@/components/WorkIntro";
 import WorkCard from "@/components/WorkCard";
+import WorkActionLink from "@/components/WorkActionLink";
 import PlatformIcon from "@/components/PlatformIcon";
 import styles from "@/components/WorkDetail.module.css";
 import SiteHeader from "@/components/SiteHeader";
@@ -127,13 +128,14 @@ export default async function WorkDetailPage({ params }: Props) {
             <div className={styles.chips}>{work.tags.slice(0, 3).map((tag) => <span key={tag} className={styles.chip}>{tag}</span>)}</div>
             {links.length > 0 && <div className={styles.actions} aria-label="作品へのリンク">
               {links.map((link, index) => {
-                const button = <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer"
+                const button = <WorkActionLink key={link.href} href={link.href}
+                  workSlug={slug} workTitle={work.title} service={link.service}
                   className={`${styles.action}${index === 0 ? ` ${styles.primary}` : ""}`}>
                   <span aria-hidden="true">{link.icon.kind === "platform" ?
                     <PlatformIcon name={link.icon.name} size={20} /> : <UIIcon name={link.icon.name} size={20} />}</span>
                   <span>{action}<small style={{ display: "block", fontWeight: 400 }}>{link.service}</small></span>
                   <UIIcon name="arrowUpRight" size={18} />
-                </a>;
+                </WorkActionLink>;
                 return index === 0 ? button : <div key={link.href} className={styles.secondary}>{button}</div>;
               })}
             </div>}

@@ -97,13 +97,18 @@ export default function RootLayout({
               />
               <Script id="ga4-init" strategy="afterInteractive">
                 {`
-                  window.dataLayer = window.dataLayer || [];
-                  function gtag(){dataLayer.push(arguments);}
-                  window.gtag = gtag;
-                  gtag('js', new Date());
-                  gtag('config', ${JSON.stringify(gaMeasurementId).replace(/</g, "\\u003c")}, {
-                    send_page_view: false
-                  });
+                  // lib/analytics may have queued js/config already (its
+                  // effects can run before this script); initialize once.
+                  if (!window.__norinori1AnalyticsInitialized) {
+                    window.__norinori1AnalyticsInitialized = true;
+                    window.dataLayer = window.dataLayer || [];
+                    function gtag(){dataLayer.push(arguments);}
+                    window.gtag = window.gtag || gtag;
+                    window.gtag('js', new Date());
+                    window.gtag('config', ${JSON.stringify(gaMeasurementId).replace(/</g, "\\u003c")}, {
+                      send_page_view: false
+                    });
+                  }
                 `}
               </Script>
               <Analytics />
