@@ -8,6 +8,11 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 const output = resolve("docs/verification/work-detail");
 await mkdir(output, { recursive: true });
 const base = "http://localhost:3137";
+// canonical の期待オリジンは lib/site-url.ts と同じ規則で導出する
+// （NEXT_PUBLIC_SITE_URL 優先、未設定時は既定の公開ドメイン）。
+// ビルド時に NEXT_PUBLIC_SITE_URL を設定した場合は、このスクリプトにも
+// 同じ値を渡すこと（docs/verification/work-detail/README.md 参照）。
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://norinori1-web-site.vercel.app").replace(/\/+$/, "");
 const results = { source: "Published Notion text snapshot and explicit synthetic cases. Image artwork is verification-only; no live SDK credentials.", viewports: [], checks: [], pageErrors: [] };
 function artwork(destination) {
   const label = new URL(destination).pathname.split("/").pop().replace(".svg", "");
@@ -137,7 +142,7 @@ try {
         .replace(/\*\*/g, "").replace(/<br>/g, "\n").replace(/\\([\\*~`$\[\]<>{}|^])/g, "$1");
       assert.ok(body.includes(content), `${work.slug}: missing ${content.slice(0, 60)}`);
     }
-    assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://norinori1.vercel.app/works/${work.slug}`);
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `${siteUrl}/works/${encodeURIComponent(work.slug.trim())}`);
     const otherUrls = await page.locator('section.section-alt a[href^="/works/"]').evaluateAll((elements) => elements.map((element) => element.getAttribute("href")));
     assert.ok(!otherUrls.includes(`/works/${work.slug}`));
   }

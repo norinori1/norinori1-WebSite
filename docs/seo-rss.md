@@ -18,18 +18,15 @@
   `encodeURIComponent` する（Notion側slugに空白が混ざる実例への対処。
   エンコード済みの値が渡されても二重エンコードしない）。
 - 置換済み: `app/sitemap.ts`、`app/robots.ts`、`app/news/[slug]/page.tsx`
-  （metadata・構造化データ・共有URL）。
-- **統合時に親が行うこと（競合回避のため本workerでは触っていない）**:
-  - `app/layout.tsx` の `siteUrl` 定義を `import { siteUrl } from "@/lib/site-url"`
-    に置換する（`metadataBase`・OGP・構造化データが対象）。あわせて
-    layout の metadata にも RSS 自動検出
-    （`alternates.types["application/rss+xml"]`）を足すとホームでも検出できる。
-  - `app/works/[slug]/page.tsx` の `siteUrl` 定義を同様に置換し、
-    canonical・構造化データ・共有URLを `detailUrl("works", slug)` にする。
-    あわせて、slugに空白が混ざる作品でも sitemap の trim 済みURLから
-    解決できるよう、news詳細と同様の trim 一致フォールバックを入れるか、
-    Notion側のslug自体を修正すること（現状のままだと、空白入りslugの作品は
-    sitemap URLから404になる可能性がある）。
+  （metadata・構造化データ・共有URL）、`app/layout.tsx`
+  （`metadataBase`・OGP・構造化データ。あわせて layout の metadata に
+  RSS 自動検出 `alternates.types["application/rss+xml"]` を追加し、
+  ホームでも検出できる）、`app/works/[slug]/page.tsx`
+  （canonical・構造化データ・共有URLは `detailUrl("works", slug)`、
+  RSS 自動検出も追加）。
+- slugに空白が混ざる作品でも sitemap の trim 済みURLから解決できるよう、
+  `lib/notion/works.ts` の `getWorkBySlug` に trim 一致フォールバックを
+  実装済み（完全一致で見つからなければ trim 一致で探し直す）。
 
 ### 2. metadata の一貫化
 
@@ -37,8 +34,7 @@
   （title / description / url / siteName / locale `ja_JP` / type）・
   Twitterカード（creator `@norinori1_`、画像ありは `summary_large_image`、
   無しは `summary`）・RSS自動検出リンクを全ページ共通で出す。
-  canonical は絶対URLなので、layout の `metadataBase` が古いドメインでも
-  正しいURLになる。
+  canonical は絶対URLで出す。
 - 対象: `app/about/page.tsx`、`app/works/page.tsx`、`app/news/page.tsx`、
   `app/news/[slug]/page.tsx`（article、publishedTime・tags・keywords付き）。
 - title / description は作品ジャンル・プラットフォーム名で検索される形にした
@@ -103,8 +99,8 @@
   `TS5095` で失敗した。`--moduleResolution` を外して再実行し PASS。
   本体コードの問題ではない。
 - slugに空白が混ざるケース: sitemap / canonical / RSS では trim＋エンコードした
-  正規形を出す。news詳細は完全一致で見つからなければ trim 一致で探し直すため、
-  正規形URLからでも解決できる。works詳細は本workerの担当外のため、
-  上記「統合時に親が行うこと」に残した。
+  正規形を出す。news詳細・works詳細（`getWorkBySlug`）とも、完全一致で
+  見つからなければ trim 一致で探し直すため、正規形URLからでも解決できる。
+  未実施はデプロイ後の実機確認（上記「確認方法」）のみ。
 - 環境変数 `NEXT_PUBLIC_SITE_URL` が不正な場合に canonical / sitemap が
   壊れたURLになるのを避けるため、解釈できない値は既定の実ドメインへ倒す。

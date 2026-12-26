@@ -61,13 +61,13 @@ GA4管理画面側で必要な設定手順。**管理画面の設定変更は関
 | `header_nav_click` | ヘッダーナビ | `nav_item` |
 | `footer_link_click` | フッターリンク | `link_text` |
 | `social_link_click` | フッターのSNSリンク | `platform`, `event_category` |
-| `game_card_detail_click` | ホームFeaturedカード | `game_id`, `game_title`, `event_category` |
-| `game_link_click` | ホームFeaturedの外部リンク | `game_id`, `destination_url`, `event_category` |
+| `game_card_detail_click` | ホームFeaturedカード | `game_id`, `game_title`, `work_slug`, `work_title`, `work_status`, `event_category` |
+| `game_link_click` | ホームFeaturedの外部リンク | `game_id`, `work_slug`, `work_title`, `destination_url`, `event_category` |
 | `platform_link_click` | ホームPlatformsカード／作品詳細のストア・配布リンク | 下記参照 |
 | `news_card_click` | ホームのニュースカード | `news_id`, `news_title`, `event_category` |
 | `share` | 共有ボタン | `method`（`copy_link`/`twitter`）, `content_type`, `item_id`, `event_category` |
 | `work_card_click` | 作品一覧・関連作品のカード | `work_slug`, `work_title`, `work_status`, `is_featured` |
-| `rss_link_click` | フッターのRSS購読リンク | `event_category` |
+| `rss_link_click` | フッターのRSS購読リンク | `link_url`, `event_category` |
 
 internal/debug有効時は全イベントに `traffic_type` / `debug_mode` が追加される。
 

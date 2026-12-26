@@ -170,7 +170,7 @@ https://norinori1-web-site.vercel.app/works/<slug>?utm_source=x&utm_medium=socia
 ### 投稿前チェックリスト
 
 - [ ] 作品個別ページ（`/works/<slug>`）が本番で表示され、遊ぶボタン・ストアへのリンクが正しい宛先になっている
-- [ ] ホームの Featured Works にその作品が載っている（Notion の Works で `Status = Featured`。反映には最大 1 時間のキャッシュがあるため、投稿前に本番ホームで目視確認する）
+- [ ] ホームの Featured Works にその作品が載っている（Notion の Works で `Status = Featured` または `Featured` チェックボックス ON のどちらか。反映には最大 1 時間のキャッシュがあるため、投稿前に本番ホームで目視確認する）
 - [ ] リンクに UTM が付いており、campaign が命名規則どおりになっている
 - [ ] リンクを貼ったときのカード表示（OGP のタイトル・説明・画像）が崩れていない
 - [ ] 添付するスクリーンショット／GIF／動画が、作品ページの内容と一致している
