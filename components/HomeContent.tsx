@@ -267,6 +267,9 @@ export default function HomeContent({ featuredWorks, recentNews, fetchError }: H
                               trackEvent("game_card_detail_click", {
                                 game_id: work.id,
                                 game_title: work.title,
+                                work_slug: work.slug,
+                                work_title: work.title,
+                                work_status: work.status,
                                 event_category: "engagement",
                               })
                             }
@@ -321,6 +324,8 @@ export default function HomeContent({ featuredWorks, recentNews, fetchError }: H
                             onClick={() =>
                               trackEvent("game_link_click", {
                                 game_id: work.id,
+                                work_slug: work.slug,
+                                work_title: work.title,
                                 destination_url: work.link,
                                 event_category: "outbound",
                               })
