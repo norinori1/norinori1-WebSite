@@ -66,6 +66,8 @@ GA4管理画面側で必要な設定手順。**管理画面の設定変更は関
 | `platform_link_click` | ホームPlatformsカード／作品詳細のストア・配布リンク | 下記参照 |
 | `news_card_click` | ホームのニュースカード | `news_id`, `news_title`, `event_category` |
 | `share` | 共有ボタン | `method`（`copy_link`/`twitter`）, `content_type`, `item_id`, `event_category` |
+| `work_card_click` | 作品一覧・関連作品のカード | `work_slug`, `work_title`, `work_status`, `is_featured` |
+| `rss_link_click` | フッターのRSS購読リンク | `event_category` |
 
 internal/debug有効時は全イベントに `traffic_type` / `debug_mode` が追加される。
 
