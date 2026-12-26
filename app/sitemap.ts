@@ -1,44 +1,49 @@
 import type { MetadataRoute } from "next";
 import { listWorkSlugs } from "@/lib/notion/works";
 import { listNewsSlugs } from "@/lib/notion/news";
+import { absoluteUrl, detailUrl, siteUrl } from "@/lib/site-url";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://norinori1.vercel.app";
+async function detailEntries(
+  section: "works" | "news",
+  listSlugs: () => Promise<string[]>,
+): Promise<MetadataRoute.Sitemap> {
+  try {
+    const slugs = await listSlugs();
+    const seen = new Set<string>();
+    const entries: MetadataRoute.Sitemap = [];
+    for (const slug of slugs) {
+      // Notion側slugに空白が混ざる実例があるため、trim＋エンコードして
+      // 壊れたURLを出さない。空・重複は落とす。
+      if (!slug.trim()) continue;
+      const url = detailUrl(section, slug);
+      if (seen.has(url)) continue;
+      seen.add(url);
+      entries.push({
+        url,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      });
+    }
+    return entries;
+  } catch {
+    // Notion unreachable at build time — skip dynamic entries
+    return [];
+  }
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     { url: siteUrl, lastModified: new Date(), changeFrequency: "weekly", priority: 1.0 },
-    { url: `${siteUrl}/about`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${siteUrl}/works`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/news`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
+    { url: absoluteUrl("/about"), lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
+    { url: absoluteUrl("/works"), lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
+    { url: absoluteUrl("/news"), lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
   ];
 
-  let workEntries: MetadataRoute.Sitemap = [];
-  let newsEntries: MetadataRoute.Sitemap = [];
-
-  try {
-    const workSlugs = await listWorkSlugs();
-    workEntries = workSlugs.map((slug) => ({
-      url: `${siteUrl}/works/${slug}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    }));
-  } catch {
-    // Notion unreachable at build time — skip dynamic entries
-  }
-
-  try {
-    const newsSlugs = await listNewsSlugs();
-    newsEntries = newsSlugs.map((slug) => ({
-      url: `${siteUrl}/news/${slug}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    }));
-  } catch {
-    // Notion unreachable at build time — skip dynamic entries
-  }
+  const [workEntries, newsEntries] = await Promise.all([
+    detailEntries("works", listWorkSlugs),
+    detailEntries("news", listNewsSlugs),
+  ]);
 
   return [...staticPages, ...workEntries, ...newsEntries];
 }

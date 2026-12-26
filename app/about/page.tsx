@@ -4,12 +4,14 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PlatformIcon, { type IconName } from "@/components/PlatformIcon";
 import ScrollReveal from "@/components/ScrollReveal";
+import { buildPageMetadata } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: "About – norinori1",
+export const metadata: Metadata = buildPageMetadata({
+  title: "About – norinori1（ゲーム開発者プロフィール）",
   description:
-    "norinori1のプロフィール。Unity、Roblox、Scratchでゲームを開発するクリエイター。",
-};
+    "norinori1のプロフィール。Unity・Roblox・Scratchを中心に、戦略・パズル・ローグライクなど多様なジャンルのゲームと開発ツールを制作しています。スキルと活動リンクの一覧。",
+  path: "/about",
+});
 
 const skills: { category: string; items: { label: string; icon: IconName | null; level: number }[] }[] = [
   {
